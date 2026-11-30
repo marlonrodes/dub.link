@@ -1,0 +1,22 @@
+services:
+  web:
+    image: ${DUB_WEB_IMAGE:?Set the image from a successful Dub build}
+    pull_policy: never
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      NEXT_PUBLIC_DUB_APP_URL: ${NEXT_PUBLIC_DUB_APP_URL:?}
+      NEXT_PUBLIC_DUB_SHORT_DOMAIN: ${NEXT_PUBLIC_DUB_SHORT_DOMAIN:?}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+      PLANETSCALE_DATABASE_URL: ${PLANETSCALE_DATABASE_URL:?}
+      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:?}
+      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:?}
+    networks:
+      - dub-data
+
+networks:
+  dub-data:
+    name: ${DUB_DATA_NETWORK:?Set the private network of the Dub database stack}
+    external: true
