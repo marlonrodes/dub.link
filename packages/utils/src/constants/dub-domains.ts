@@ -1,6 +1,6 @@
-import { DUB_WORKSPACE_ID, SHORT_DOMAIN } from "./main";
+import { DUB_WORKSPACE_ID, SELF_HOSTED_SHORT_DOMAIN, SHORT_DOMAIN } from "./main";
 
-export const DUB_DOMAINS = [
+const domains = [
   {
     id: "clce1z7ch00j0rbstbjufva4j",
     slug: SHORT_DOMAIN,
@@ -132,6 +132,8 @@ export const DUB_DOMAINS = [
     projectId: DUB_WORKSPACE_ID,
   },
 ];
+
+export const DUB_DOMAINS = SELF_HOSTED_SHORT_DOMAIN ? domains.slice(0, 1) : domains;
 
 export const DUB_DOMAINS_ARRAY = DUB_DOMAINS.map((domain) => domain.slug);
 
