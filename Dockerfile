@@ -9,12 +9,14 @@ WORKDIR /app
 FROM base AS build
 RUN corepack enable
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=dub-pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --store-dir=/pnpm/store
 ARG NEXT_PUBLIC_DUB_APP_URL
 ARG NEXT_PUBLIC_DUB_SHORT_DOMAIN
 ENV NEXT_PUBLIC_DUB_APP_URL=${NEXT_PUBLIC_DUB_APP_URL} \
     NEXT_PUBLIC_DUB_SHORT_DOMAIN=${NEXT_PUBLIC_DUB_SHORT_DOMAIN}
-RUN test -n "$NEXT_PUBLIC_DUB_APP_URL" \
+RUN --mount=type=cache,id=dub-next-cache,target=/app/apps/web/.next/cache \
+    test -n "$NEXT_PUBLIC_DUB_APP_URL" \
     && test -n "$NEXT_PUBLIC_DUB_SHORT_DOMAIN" \
     && pnpm -r --filter 'web...' run build
 
