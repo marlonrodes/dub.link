@@ -2,7 +2,7 @@ import { DubApiError, handleApiError } from "@/lib/api/errors";
 import { prisma } from "@/lib/prisma";
 import { BetaFeatures, PlanProps, WorkspaceWithUsers } from "@/lib/types";
 import { ratelimit } from "@/lib/upstash";
-import { API_DOMAIN, getSearchParams } from "@dub/utils";
+import { API_DOMAIN, SELF_HOSTED_SHORT_DOMAIN, getSearchParams } from "@dub/utils";
 import { WorkspaceRole } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
 import { headers } from "next/headers";
@@ -134,6 +134,7 @@ export const withWorkspace = (
         if (!idOrSlug && !isRestrictedToken) {
           // special case for anonymous link creation
           if (
+            !SELF_HOSTED_SHORT_DOMAIN &&
             requestHeaders.has("dub-anonymous-link-creation") &&
             ["/links", "/api/links"].includes(req.nextUrl.pathname)
           ) {
