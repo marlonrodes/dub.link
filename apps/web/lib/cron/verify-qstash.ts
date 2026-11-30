@@ -12,7 +12,7 @@ export const verifyQstashSignature = async ({
   rawBody: string; // Make sure to pass the raw body not the parsed JSON
 }) => {
   // skip verification in local development
-  if (process.env.VERCEL !== "1") {
+  if (process.env.VERCEL !== "1" && process.env.NODE_ENV !== "production") {
     return;
   }
 
