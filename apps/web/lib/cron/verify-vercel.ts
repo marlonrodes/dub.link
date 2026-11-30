@@ -4,7 +4,7 @@ const cronSecret = process.env.CRON_SECRET;
 
 export const verifyVercelSignature = async (req: Request) => {
   // skip verification in local development
-  if (process.env.VERCEL !== "1") {
+  if (process.env.VERCEL !== "1" && process.env.NODE_ENV !== "production") {
     return;
   }
 
