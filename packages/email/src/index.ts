@@ -1,7 +1,47 @@
+import { render } from "@react-email/render";
 import { resend } from "./resend";
 import { ResendBulkEmailOptions, ResendEmailOptions } from "./resend/types";
 import { sendViaNodeMailer } from "./send-via-nodemailer";
 import { sendBatchEmailViaResend, sendEmailViaResend } from "./send-via-resend";
+
+export const sendVerificationEmail = async (
+  options: Pick<ResendEmailOptions, "to" | "subject" | "react">,
+) => {
+  const { USESEND_API_KEY, USESEND_API_URL, USESEND_FROM } = process.env;
+  if (!USESEND_API_KEY && !USESEND_API_URL && !USESEND_FROM) {
+    return sendEmail(options);
+  }
+  if (!USESEND_API_KEY || !USESEND_API_URL || !USESEND_FROM || !options.react) {
+    throw new Error("Incomplete useSend verification email configuration");
+  }
+
+  const endpoint = new URL("/api/v1/emails", USESEND_API_URL);
+  if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) {
+    throw new Error("useSend requires an HTTPS origin");
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+    headers: {
+      Authorization: `Bearer ${USESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: USESEND_FROM,
+      to: options.to,
+      subject: options.subject,
+      html: await render(options.react),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `useSend rejected the verification email (HTTP ${response.status})`,
+    );
+  }
+};
 
 export const sendEmail = async (opts: ResendEmailOptions) => {
   if (resend) {
