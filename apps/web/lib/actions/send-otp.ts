@@ -5,7 +5,7 @@ import { getEmailDomainBlockFlags } from "@/lib/email/get-email-domain-block-fla
 import { prisma } from "@/lib/prisma";
 import { assertRateLimit } from "@/lib/upstash/assert-rate-limit";
 import { RATELIMIT_POLICIES } from "@/lib/upstash/ratelimit-policies";
-import { sendEmail } from "@dub/email";
+import { sendVerificationEmail } from "@dub/email";
 import VerifyEmail from "@dub/email/templates/verify-email";
 import { flattenValidationErrors } from "next-safe-action";
 import * as z from "zod/v4";
@@ -76,7 +76,7 @@ export const sendOtpAction = actionClient
         },
       }),
 
-      sendEmail({
+      sendVerificationEmail({
         subject: "Dub: OTP to verify your account",
         to: email,
         react: VerifyEmail({
