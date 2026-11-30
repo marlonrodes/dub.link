@@ -1,4 +1,10 @@
+const path = require("node:path");
 const { withPlausibleProxy } = require("next-plausible");
+
+const selfHostedAppUrl = process.env.NEXT_PUBLIC_DUB_APP_URL;
+const selfHostedHostname = selfHostedAppUrl
+  ? new URL(selfHostedAppUrl).hostname.replaceAll(".", "\\.")
+  : undefined;
 
 // Suppress specific external package warnings
 const originalConsoleWarn = console.warn;
@@ -24,6 +30,10 @@ module.exports = withPlausibleProxy({
   apiPath: "/_proxy/plausible/event",
 })({
   reactStrictMode: false,
+  ...(selfHostedAppUrl && {
+    output: "standalone",
+    outputFileTracingRoot: path.join(__dirname, "../.."),
+  }),
   transpilePackages: [
     "prettier",
     "shiki",
@@ -140,7 +150,9 @@ module.exports = withPlausibleProxy({
         missing: [
           {
             type: "host",
-            value: ".*(\\.dub\\.co|localhost)",
+            value: selfHostedHostname
+              ? selfHostedHostname
+              : ".*(\\.dub\\.co|localhost)",
           },
         ],
         destination: "/",
