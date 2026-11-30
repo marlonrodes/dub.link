@@ -1,4 +1,8 @@
-export const SHORT_DOMAIN = "dub.sh";
+export const SELF_HOSTED_APP_URL = process.env.NEXT_PUBLIC_DUB_APP_URL;
+export const SELF_HOSTED_SHORT_DOMAIN =
+  process.env.NEXT_PUBLIC_DUB_SHORT_DOMAIN;
+
+export const SHORT_DOMAIN = SELF_HOSTED_SHORT_DOMAIN || "dub.sh";
 
 export const API_HOSTNAMES = new Set([
   "api.dub.co",
@@ -8,28 +12,41 @@ export const API_HOSTNAMES = new Set([
   "api.localhost",
 ]);
 
-export const API_DOMAIN =
+const DEFAULT_API_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? "https://api.dub.co"
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? "https://api-staging.dub.co"
       : "http://api.localhost:8888";
 
-export const APP_DOMAIN =
+const DEFAULT_APP_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? "https://app.dub.co"
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
       : "http://localhost:8888";
 
-export const APP_DOMAIN_WITH_NGROK =
+export const APP_DOMAIN = SELF_HOSTED_APP_URL || DEFAULT_APP_DOMAIN;
+
+export const API_DOMAIN = SELF_HOSTED_APP_URL
+  ? `${SELF_HOSTED_APP_URL}/api`
+  : DEFAULT_API_DOMAIN;
+
+const DEFAULT_APP_DOMAIN_WITH_NGROK =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? "https://app.dub.co"
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL || "preview.dub.co"}`
       : process.env.NEXT_PUBLIC_NGROK_URL || "http://localhost:8888";
 
+export const APP_DOMAIN_WITH_NGROK =
+  SELF_HOSTED_APP_URL || DEFAULT_APP_DOMAIN_WITH_NGROK;
+
 export const isAppHostname = (hostname: string) => {
+  if (SELF_HOSTED_APP_URL) {
+    return hostname === new URL(SELF_HOSTED_APP_URL).host;
+  }
+
   if (process.env.NEXT_PUBLIC_VERCEL_ENV === "preview") {
     // pattern of our preview URLs are always "dub-<random-string>.dub.co"
     return hostname.startsWith("dub-") && hostname.endsWith(".dub.co");
