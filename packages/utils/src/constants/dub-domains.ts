@@ -8,7 +8,7 @@ const domains = [
     primary: true,
     archived: false,
     placeholder: "https://dub.co/help/article/dub-links",
-    allowedHostnames: SELF_HOSTED_SHORT_DOMAIN ? undefined : [],
+    allowedHostnames: SELF_HOSTED_SHORT_DOMAIN ? undefined : ([] as string[]),
     description: "The default domain for all new accounts.",
     projectId: DUB_WORKSPACE_ID,
   },
