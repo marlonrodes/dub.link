@@ -11,7 +11,12 @@ import {
   createWorkspaceSchema,
   WorkspaceSchema,
 } from "@/lib/zod/schemas/workspaces";
-import { FREE_WORKSPACES_LIMIT, nanoid, R2_URL } from "@dub/utils";
+import {
+  FREE_WORKSPACES_LIMIT,
+  R2_URL,
+  SELF_HOSTED_APP_URL,
+  nanoid,
+} from "@dub/utils";
 import { Prisma } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
 import { NextResponse } from "next/server";
@@ -119,6 +124,7 @@ export const POST = withSession(async ({ req, session }) => {
               },
             },
             billingCycleStart: new Date().getDate(),
+            linksLimit: SELF_HOSTED_APP_URL ? 500 : undefined,
             invoicePrefix: generateRandomString(8),
             inviteCode: nanoid(24),
             defaultDomains: {
