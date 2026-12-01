@@ -11,7 +11,7 @@ import {
   useLocalStorage,
 } from "@dub/ui";
 import { Crown } from "@dub/ui/icons";
-import { DUB_QR_LOGO, linkConstructor } from "@dub/utils";
+import { DUB_QR_LOGO, SELF_HOSTED_APP_URL, linkConstructor } from "@dub/utils";
 import {
   Dispatch,
   SetStateAction,
@@ -66,7 +66,9 @@ function LinkQRModalInner({
     enabled: showLinkQRModal,
   });
 
-  const isPro = plan && plan !== "free";
+  const canCustomizeLogo = Boolean(
+    SELF_HOSTED_APP_URL || (plan && plan !== "free"),
+  );
 
   const url = useMemo(
     () =>
@@ -83,8 +85,8 @@ function LinkQRModalInner({
 
   const [data, setData] = useState<QRCodeDesign>(dataPersisted);
 
-  const hideLogo = data.hideLogo && !!isPro;
-  const logo = !isPro
+  const hideLogo = data.hideLogo && canCustomizeLogo;
+  const logo = !canCustomizeLogo
     ? DUB_QR_LOGO
     : domainLogo || workspaceLogo || DUB_QR_LOGO;
 
@@ -120,7 +122,9 @@ function LinkQRModalInner({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-medium">QR Code</h3>
-          <ProBadgeTooltip content="Set a custom QR code design to improve click-through rates. [Learn more.](https://dub.co/help/article/custom-qr-codes)" />
+          {!SELF_HOSTED_APP_URL && (
+            <ProBadgeTooltip content="Set a custom QR code design to improve click-through rates. [Learn more.](https://dub.co/help/article/custom-qr-codes)" />
+          )}
         </div>
         <div className="max-md:hidden">
           <Tooltip
@@ -157,25 +161,25 @@ function LinkQRModalInner({
               <InfoTooltip content="Display your logo in the center of the QR code. [Learn more.](https://dub.co/help/article/custom-qr-codes)" />
             </div>
             <SegmentedControl
-              activeIndex={data.hideLogo && isPro ? 1 : 0}
+              activeIndex={hideLogo ? 1 : 0}
               count={2}
-              disabled={!isPro}
+              disabled={!canCustomizeLogo}
             >
               <SegmentTab
-                active={!data.hideLogo || !isPro}
+                active={!hideLogo}
                 onClick={() => setData((d) => ({ ...d, hideLogo: false }))}
-                disabled={!isPro}
+                disabled={!canCustomizeLogo}
               >
                 <span className="text-sm font-medium text-neutral-800">
                   Show
                 </span>
               </SegmentTab>
               <SegmentTab
-                active={!!(data.hideLogo && isPro)}
+                active={hideLogo}
                 onClick={() => setData((d) => ({ ...d, hideLogo: true }))}
-                disabled={!isPro}
+                disabled={!canCustomizeLogo}
               >
-                {!isPro && (
+                {!canCustomizeLogo && (
                   <Tooltip
                     content={
                       <TooltipContent
