@@ -12,7 +12,7 @@ import {
   useMediaQuery,
 } from "@dub/ui";
 import { Pen2, QRCode as QRCodeIcon } from "@dub/ui/icons";
-import { DUB_QR_LOGO, linkConstructor } from "@dub/utils";
+import { DUB_QR_LOGO, SELF_HOSTED_APP_URL, linkConstructor } from "@dub/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -56,11 +56,13 @@ export function QRCodePreview() {
     return key && domain ? linkConstructor({ key, domain }) : undefined;
   }, [key, domain]);
 
-  const hideLogo = data.hideLogo && workspacePlan !== "free";
-  const logo =
-    workspacePlan === "free"
-      ? DUB_QR_LOGO
-      : domainLogo || workspaceLogo || DUB_QR_LOGO;
+  const canCustomizeLogo = Boolean(
+    SELF_HOSTED_APP_URL || (workspacePlan && workspacePlan !== "free"),
+  );
+  const hideLogo = data.hideLogo && canCustomizeLogo;
+  const logo = canCustomizeLogo
+    ? domainLogo || workspaceLogo || DUB_QR_LOGO
+    : DUB_QR_LOGO;
 
   const { LinkQRModal, setShowLinkQRModal } = useLinkQRModal({
     props: {
